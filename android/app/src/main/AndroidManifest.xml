@@ -4,6 +4,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Lets apps signed with the same key (Badger) read today's counts. Nothing else can. -->
+    <permission
+        android:name="com.shivam.tally.permission.READ_COUNTS"
+        android:label="Read Tally counts"
+        android:protectionLevel="signature" />
+
     <application
         android:label="Tally"
         android:name="${applicationName}"
@@ -49,6 +55,13 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Read-only counts for Badger. Signature permission for both read and write; writes throw anyway. -->
+        <provider
+            android:name=".data.CountsProvider"
+            android:authorities="com.shivam.tally.counts"
+            android:exported="true"
+            android:permission="com.shivam.tally.permission.READ_COUNTS" />
 
         <meta-data
             android:name="flutterEmbedding"
