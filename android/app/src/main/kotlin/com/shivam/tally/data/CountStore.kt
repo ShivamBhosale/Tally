@@ -123,6 +123,15 @@ class CountStore private constructor(context: Context) :
         return out
     }
 
+    /** Count per app id for views at or after [sinceMs] (corrections included). Blocking. */
+    fun countsSince(sinceMs: Long): Map<String, Int> {
+        val out = HashMap<String, Int>()
+        readableDatabase.rawQuery(
+            "SELECT app, SUM(delta) FROM views WHERE ts>=? GROUP BY app", arrayOf(sinceMs.toString())
+        ).use { while (it.moveToNext()) out[it.getString(0)] = it.getInt(1).coerceAtLeast(0) }
+        return out
+    }
+
     /** Views per local hour of day over the last [days] days, plus total counted on-screen time. Blocking. */
     fun patterns(days: Int): Map<String, Any> {
         val since = LocalDate.now().minusDays((days - 1).toLong()).toString()
